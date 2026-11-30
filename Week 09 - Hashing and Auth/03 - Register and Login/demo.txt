@@ -1,0 +1,2 @@
+alice,$2b$12$Yc1AX/1fNn64DHZZqApF7O/PsTiQJGNMldSlsStyq5ZL6td5LhIum
+ismail,$2b$12$Ml0Jjf5MY0Z7YJbCHAWg7u8GjUkKtQ/sBIZjpKg8k3WHffiuZsILS
