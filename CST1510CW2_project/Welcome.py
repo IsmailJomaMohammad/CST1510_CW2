@@ -1,0 +1,117 @@
+"""
+Welcome.py - Student Results Portal.
+Students can register and log in here.
+
+Run it: streamlit run Welcome.py
+"""
+
+import streamlit as st
+
+from app_model.db import connect_database
+from app_model.schema import create_user_table
+from app_model.session import init_session, log_in, log_out
+from app_model.users import get_user, login_user, register_user
+
+
+st.set_page_config(page_title="Student Results Portal", layout="wide")
+
+init_session()
+
+conn = connect_database()
+create_user_table(conn)
+
+
+st.title("Student Results Portal")
+
+st.write("Welcome to the Student Examination Results Management System.")
+
+
+if st.session_state["logged_in"]:
+
+    st.success(f"You are logged in as {st.session_state['username']}.")
+
+    st.write("Welcome to your Student Results Dashboard.")
+
+    st.write("Use the menu on the left: Student Data, Dashboard and Manage.")
+
+    if st.button("Log out"):
+        log_out()
+        st.rerun()
+
+else:
+
+    login_tab, register_tab = st.tabs(["Student Login", "Student Registration"])
+
+    with login_tab:
+
+        st.subheader("Student Login")
+
+        with st.form("login_form"):
+
+            username = st.text_input("Student Username")
+
+            password = st.text_input("Password", type="password")
+
+            submitted = st.form_submit_button("Log in")
+
+        if submitted:
+
+            ok, message = login_user(conn, username, password)
+
+            if ok:
+
+                user = get_user(conn, username.strip())
+
+                log_in(user[1], user[3])
+
+                st.rerun()
+
+            else:
+
+                st.error(message)
+
+
+    with register_tab:
+
+        st.subheader("Student Registration")
+
+        with st.form("register_form"):
+
+            new_name = st.text_input("Choose a Student Username")
+
+            new_password = st.text_input(
+                "Choose a Password (8+ characters)",
+                type="password"
+            )
+
+            confirm = st.text_input(
+                "Confirm Password",
+                type="password"
+            )
+
+            registered = st.form_submit_button("Register")
+
+        if registered:
+
+            if new_password != confirm:
+
+                st.error("The two passwords do not match.")
+
+            else:
+
+                ok, message = register_user(
+                    conn,
+                    new_name,
+                    new_password
+                )
+
+                if ok:
+
+                    st.success(message)
+
+                else:
+
+                    st.error(message)
+
+
+conn.close()
